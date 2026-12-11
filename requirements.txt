@@ -1,1 +1,1 @@
-matplotlib>=3.7
+# 외부 라이브러리 없음 — Python 3 표준 라이브러리만 사용 (pip install 불필요)
