@@ -1,0 +1,7 @@
+python: 3.13.5
+implementation: CPython
+platform: Linux-6.8.0-1070-azure-x86_64-with-glibc2.41
+processor: x86_64
+cpu_count: 2
+repeats: 10
+ns: [100, 500, 1000, 3000, 5000]
