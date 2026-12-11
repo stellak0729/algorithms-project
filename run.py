@@ -3,6 +3,8 @@
     python run.py data      # data/ 에 입력 CSV 20개 생성
     python run.py preview   # report/data_preview.png 생성
     python run.py test      # tests/ 의 모든 테스트 실행 (실패 시 종료 코드 1)
+    python run.py bench     # 전체 성능 측정 → report/results.csv (수 분 소요)
+    python run.py bench-quick  # 빠른 측정 (N<=1000, 3회) → report/results_quick.csv
 """
 
 import glob
@@ -32,7 +34,18 @@ def cmd_test():
         mod["main"]()
 
 
-COMMANDS = {"data": cmd_data, "preview": cmd_preview, "test": cmd_test}
+def cmd_bench():
+    from scripts.bench import main
+    main(quick=False)
+
+
+def cmd_bench_quick():
+    from scripts.bench import main
+    main(quick=True)
+
+
+COMMANDS = {"data": cmd_data, "preview": cmd_preview, "test": cmd_test,
+            "bench": cmd_bench, "bench-quick": cmd_bench_quick}
 
 
 def main():
