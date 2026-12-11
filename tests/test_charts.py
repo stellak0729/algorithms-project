@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from scripts.bench import run  # noqa: E402
-from scripts.charts import figure, load, slope, slopes  # noqa: E402
+from scripts.charts import figure, load, slope, slopes, summary  # noqa: E402
 
 
 def test_slope_exact():
@@ -36,6 +36,9 @@ def test_charts_from_small_bench():
         assert all(abs(r["slope_checks"] - 2.0) < 0.05 for r in bf)
         with open(out, newline="") as f:
             assert len(list(csv.DictReader(f))) == len(result)
+        md = summary(rows, os.path.join(d, "summary.md"), verbose=False)
+        assert any("Brute Force | " in line and "1.0x" in line for line in md)
+        assert not any("불일치" in line for line in md)
 
 
 def main():

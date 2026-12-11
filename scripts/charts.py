@@ -6,6 +6,7 @@
        report/fig_checks.svg    정밀 검사 횟수 vs N (+ N², N 기준선)
        report/fig_memory.svg    최대 추가 메모리 vs N
        report/slopes.csv        로그-로그 기울기(N=500~5000) — 이론 복잡도와 비교용
+       report/summary.md        최대 N에서의 방법별 시간·속도 향상·검사 횟수·메모리 표
 
 로그-로그 그래프에서 y ∝ N^k 이면 직선의 기울기가 k 이다.
 Brute Force는 k≈2(O(N²)), 공간 분할이 잘 동작하면 k≈1(O(N))에 가까워야 한다.
@@ -206,6 +207,37 @@ def slopes(rows, out, nmin=500, verbose=True):
     return result
 
 
+def summary(rows, out, verbose=True):
+    """최대 N에서 조건별 비교 표(Markdown). README와 보고서에 그대로 붙일 수 있다."""
+    nmax = max(r["n"] for r in rows)
+    lines = [f"# 결과 요약 (N = {nmax:,})", "",
+             "`python run.py charts`가 report/results.csv에서 자동 생성한 표입니다. "
+             "시간은 반복 측정의 중앙값, 속도 향상은 같은 조건 Brute Force 대비 배수입니다.", ""]
+    for dist, r in PANELS:
+        sel = {(x["method"], x["param"]): x for x in rows
+               if x["dist"] == dist and x["r"] == r and x["n"] == nmax}
+        bf = sel.get(("brute_force", "-"))
+        if not bf:
+            continue
+        lines += [f"## {dist}, r={r}  (충돌 쌍 {bf['pairs']:,}개)", "",
+                  "| 방법 | 시간 (ms) | 속도 향상 | 정밀 검사 횟수 | 최대 메모리 (KB) | 정확도 |",
+                  "|---|---:|---:|---:|---:|:---:|"]
+        for key, name, *_ in SERIES:
+            x = sel.get(key)
+            if not x:
+                continue
+            speed = bf["time_ms_median"] / x["time_ms_median"] if x["time_ms_median"] else float("inf")
+            ok = "일치" if str(x["correct"]) == "True" else "불일치"
+            lines.append(f"| {name} | {x['time_ms_median']:,.1f} | {speed:,.1f}x | "
+                         f"{x['checks']:,} | {x['peak_kb']:,.0f} | {ok} |")
+        lines.append("")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    if verbose:
+        print("저장:", os.path.relpath(out, ROOT))
+    return lines
+
+
 def main():
     src = os.path.join(REPORT, "results.csv")
     if not os.path.exists(src):
@@ -218,6 +250,7 @@ def main():
            "collide() calls", os.path.join(REPORT, "fig_checks.svg"), _checks_refs)
     figure(rows, "peak_kb", "Peak extra memory vs N (tracemalloc, log-log)",
            "peak memory (KB)", os.path.join(REPORT, "fig_memory.svg"))
+    summary(rows, os.path.join(REPORT, "summary.md"))
     slopes(rows, os.path.join(REPORT, "slopes.csv"))
 
 
