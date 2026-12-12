@@ -29,10 +29,16 @@ def test_edge_sizes():
 
 
 def test_touching_on_split_line():
-    # 두 원이 분할선 위에서 정확히 접함 → 형제 노드로 갈라지지 않고 찾아야 함
-    circles = [(45, 50, 5), (55, 50, 5)] + [(10 + 3 * k, 10, 1) for k in range(10)]
-    for cap in (1, 2, 4):
-        assert quadtree(circles, cap)[0] == brute_force(circles)[0]
+    # 루트 영역을 [0, 100]으로 고정(모서리 원 2개) → 첫 분할선은 x=50, y=50.
+    # 원 A(오른쪽 끝 x=50)와 원 B(왼쪽 끝 x=50)는 분할선 x=50 위에서 정확히 접함(충돌).
+    # 분할선에 '닿기만' 해도 부모에 남기지 않으면 A와 B가 서로 다른 형제 노드로 갈라져 충돌을 놓친다.
+    circles = [(1, 1, 1), (99, 99, 1), (45, 25, 5), (55, 25, 5)]
+    for cap in (1, 2):
+        pairs, stats = quadtree(circles, cap)
+        assert (2, 3) in pairs, "분할선 위에서 접한 원 쌍을 놓침"
+        assert pairs == brute_force(circles)[0]
+    # 루트가 실제로 분할되어 분할선이 x=50에 생겼는지 확인
+    assert quadtree(circles, 1)[1]["nodes"] > 1
 
 
 def test_same_position_hits_max_depth():
