@@ -9,6 +9,13 @@ from src.collision import Stats, collide
 
 
 def brute_force(circles):
+    """충돌하는 모든 원 쌍을 찾는다.
+
+    circles: [(x, y, r), ...]
+    반환:    (pairs, stats)
+             pairs = {(i, j), ...}  (i < j, 원의 인덱스)
+             stats = {"candidates": ..., "checks": ...}  — Brute Force는 둘 다 N(N-1)/2
+    """
     pairs = set()
     stats = Stats()
     n = len(circles)

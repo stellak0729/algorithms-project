@@ -14,12 +14,12 @@ from src.collision import Stats, collide
 
 
 def _cell_range(lo, hi, cell):
-    """좌표 구간 [lo, hi]가 걸치는 셀 번호 범위."""
+    """좌표 범위에 해당하는 셀 번호를 반환한다."""
     return range(int(lo // cell), int(hi // cell) + 1)
 
 
 def uniform_grid(circles, cell=40.0):
-    """충돌하는 모든 원 쌍을 찾는다.
+    """Uniform Grid를 이용해 충돌하는 원 쌍을 찾는다.
 
     circles: [(x, y, r), ...]
     cell:    셀 한 변의 길이 (실험에서는 20 / 40 / 80)
@@ -34,10 +34,14 @@ def uniform_grid(circles, cell=40.0):
     # 1) 셀 등록
     grid = {}
     entries = 0
-    for idx, (x, y, r) in enumerate(circles):
+
+    for i, (x, y, r) in enumerate(circles):
         for cx in _cell_range(x - r, x + r, cell):
             for cy in _cell_range(y - r, y + r, cell):
-                grid.setdefault((cx, cy), []).append(idx)
+                if (cx, cy) not in grid:
+                    grid[(cx, cy)] = []
+
+                grid[(cx, cy)].append(i)
                 entries += 1
 
     # 2) 셀 안 후보 쌍 검사
