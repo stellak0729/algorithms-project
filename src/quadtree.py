@@ -29,23 +29,27 @@ class _Node:
 
 
 def _child_index(node, box):
-    """경계 상자가 완전히 들어가는 자식 번호(0~3). 경계선에 걸치거나 닿으면 None."""
+    """상자가 들어갈 자식 노드를 찾는다.
+    분할선에 걸치거나 닿으면 None을 반환해 부모 노드에 남긴다.
+    """
     mx = (node.x0 + node.x1) / 2
     my = (node.y0 + node.y1) / 2
+
     if box[2] < mx:
         col = 0
     elif box[0] > mx:
         col = 1
     else:
         return None
+
     if box[3] < my:
         row = 0
     elif box[1] > my:
         row = 1
     else:
         return None
-    return row * 2 + col
 
+    return row * 2 + col
 
 def _overlaps(node, box):
     return not (box[2] < node.x0 or box[0] > node.x1 or box[3] < node.y0 or box[1] > node.y1)
