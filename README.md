@@ -39,6 +39,7 @@ python3 run.py bench-quick   # 3. 빠른 측정 (N≤1000, 3회, 약 20초) → 
 python3 run.py bench         # 4. 전체 측정 (N≤5000, 10회, 약 8~15분) → report/results.csv
 python3 run.py charts        # 5. 차트·기울기·요약 표 생성 → report/*.svg, slopes.csv, summary.md
 python3 run.py preview       # 6. 입력 분포 그림 → report/data_preview.svg
+python3 scripts/density_experiment.py   # 7. 추가 실험: 밀도 고정 (1초 이내) → report/density_results.csv
 ```
 
 - `data/`와 `report/results.csv`는 저장소에 이미 들어 있으므로 **5번만 실행해도** 제출된 그래프를 그대로 다시 만들 수 있다.
@@ -115,7 +116,8 @@ python3 run.py preview       # 6. 입력 분포 그림 → report/data_preview.s
 |  |-- generate_data.py      data/ 에 CSV 20개 생성
 |  |-- bench.py              성능 측정 → report/results.csv
 |  |-- charts.py             SVG 차트, 기울기, 요약 표 생성
-|  `-- preview_data.py       입력 분포 그림
+|  |-- preview_data.py       입력 분포 그림
+|  `-- density_experiment.py 추가 실험: 밀도 고정 → report/density_results.csv
 |-- tests/                   assert 기반 테스트 (프레임워크 없음)
 |-- data/                    입력 CSV 20개: {분포}_n{N}_r{반지름}_s{시드}.csv
 |-- report/                  측정 결과·차트·환경 기록
@@ -144,6 +146,7 @@ python3 run.py preview       # 6. 입력 분포 그림 → report/data_preview.s
 | `brute_force()` — 모든 쌍 검사 | **본인 직접 작성** |
 | `_cell_range()`, Grid 셀 등록 — 경계 상자가 걸치는 셀 계산(음수 좌표는 `//`로 처리) | **본인 직접 작성** |
 | `_child_index()` — Quadtree 경계 규칙(분할선에 닿기만 해도 부모에 보관) | **본인 직접 작성** |
+| 추가 실험 `scripts/density_experiment.py` — 밀도 고정 실험의 가설·설계·예측·코드·해석 | **본인 직접 작성** |
 | 나머지 구현(후보 검색, 측정, 차트, 테스트), 문서 초안 | AI 보조로 작성 → 본인이 검토·실행·커밋 |
 | 결과 해석, 장단점, 결론 | 본인 (최종 보고서) |
 
